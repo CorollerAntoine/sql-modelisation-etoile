@@ -115,3 +115,23 @@ SELECT m.ville, c.nom, m.montant_max_par_ville, cmd.produit FROM max_par_ville m
 JOIN clients c ON c.ville= m.ville
 JOIN commandes cmd ON cmd.montant = m.montant_max_par_ville AND cmd.client_id = c.id
 ORDER BY m.montant_max_par_ville DESC
+
+
+-- Dédoublonnage 
+--Création d'un nouveau client avec le même nom et la même ville qu'un client existant
+INSERT INTO clients (nom, email, ville) VALUES ('Antoine Coroller', 'antoine.bis@exemple.com', 'Rennes');
+
+-- CTE 
+WITH clients_numerotes AS (
+	SELECT *,
+	ROW_NUMBER() OVER (PARTITION BY nom ORDER BY id) as rang
+	FROM clients
+)
+SELECT * FROM clients_numerotes WHERE rang > 1 ; 
+
+-- Visalisation des doublons avec une CTE
+WITH clients_doublons AS (
+	SELECT nom, ville, email, COUNT(*) OVER (PARTITION BY nom) as nb_doublons
+	FROM clients 
+)
+SELECT * FROM clients_doublons WHERE nb_doublons > 1;
